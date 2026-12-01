@@ -56,15 +56,45 @@ The script `test-embed.py` runs these steps:
 
 Needs Python 3.9+.
 
+### 1. Create a virtual environment (once)
+
+A virtual environment is a private folder of Python packages just for this project, so nothing gets installed system-wide or clashes with other projects.
+
+```bash
+python3 -m venv .venv
+```
+
+### 2. Activate it (every new terminal)
+
+macOS / Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Windows (PowerShell):
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Your prompt should now start with `(.venv)`.
+
+### 3. Install the packages (once)
+
 ```bash
 pip install -r requirements.txt
 ```
+
+### 4. Run
 
 ```bash
 python test-embed.py
 ```
 
 The model downloads on the first run, after that it works offline.
+
+When you're done, type `deactivate` to leave the virtual environment. The `.venv/` folder is in `.gitignore`, so it won't be committed.
 
 ## Example output
 
