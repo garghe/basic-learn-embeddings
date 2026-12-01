@@ -1,0 +1,2 @@
+sentence-transformers>=2.2
+qdrant-client>=1.10  # query_points() was added in 1.10
