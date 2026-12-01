@@ -1,0 +1,8 @@
+# Local vector database created by test-embed.py
+vector_db/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
