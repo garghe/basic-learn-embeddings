@@ -43,7 +43,7 @@ The script `test-embed.py` runs these steps:
 2. **Define some video segments.** Eight made-up clips, each with an `asset_id`, a timecode in/out, and a text description. In a real system the descriptions would be generated automatically, for example by a vision model (like Qwen3-VL) describing the pictures and Whisper transcribing the speech.
 3. **Embed.** Turn every description into a vector.
 4. **Store.** Save each vector plus its payload (asset ID, timecodes, description) in Qdrant.
-5. **Search.** Turn the question into a vector *with the same model*, then ask Qdrant for the 3 closest vectors.
+5. **Search.** Turn the question into a vector *with the same model*, then ask Qdrant for up to 3 of the closest vectors. Anything scoring below `MIN_SCORE` (0.35) is treated as "not a match" and hidden, so you only see clips that are actually related.
 6. **Try your own.** The script then lets you type your own questions.
 
 ```
@@ -102,15 +102,21 @@ The built-in questions deliberately avoid the words in the best answer:
 
 ```
 Q: "a package being delivered"
-   <score>  MAM-1003  10:00:30:00 -> 10:00:41:15  Courier rings the doorbell and hands over a box
-   ...
+   0.50  MAM-1003  10:00:30:00 -> 10:00:41:15  Courier rings the doorbell and hands over a box
 ```
 
-The top hit should be the courier clip, even though "package" and "delivered" never appear in its description.
+The courier clip is found even though "package" and "delivered" never appear in its description. The other clips scored 0.17 or less, so they're hidden.
+
+### About the scores
+
+- With this model, a real match usually scores **0.4–0.7**, not close to 1.0. Unrelated clips score about **0.1–0.3**.
+- What matters is the **gap** between a match and everything else.
+- `MIN_SCORE` (0.35, at the top of the script) is where the line is drawn. Higher hides more; lower shows more, including weak, partial matches.
 
 ## Things to try
 
 - Ask your own questions, including vague ones ("something exciting at night").
+- Change `MIN_SCORE` and see what appears or disappears. For example, at 0.2 "new year celebrations" also finds the fireworks clip (0.22), but unrelated clips start showing up too.
 - Add your own segments to the `segments` list.
 - Swap in a different model and compare results (remember: descriptions and questions must use the same model).
 - Add a filter, e.g. only search inside one `asset_id`.

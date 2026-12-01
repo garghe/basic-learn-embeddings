@@ -17,6 +17,10 @@ from qdrant_client.models import Distance, PointStruct, VectorParams
 
 COLLECTION = "video_segments"
 
+# Results scoring below this are treated as "not a match" and hidden.
+# With this model, real matches score about 0.4-0.7; unrelated clips about 0.1-0.3.
+MIN_SCORE = 0.35
+
 # 1. Load a small local embedding model (text in, numbers out)
 model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 
@@ -68,8 +72,12 @@ print(f"Stored {len(segments)} segments in the vector DB.\n")
 # 5. RETRIEVE: embed the question the same way, find the nearest vectors
 def search(question, top_k=3):
     query_vector = model.encode(question).tolist()
-    hits = client.query_points(COLLECTION, query=query_vector, limit=top_k).points
+    hits = client.query_points(
+        COLLECTION, query=query_vector, limit=top_k, score_threshold=MIN_SCORE
+    ).points
     print(f'Q: "{question}"')
+    if not hits:
+        print(f"   No matches (nothing scored {MIN_SCORE} or higher)")
     for hit in hits:
         s = hit.payload
         print(f"   {hit.score:.2f}  {s['asset_id']}  {s['tc_in']} -> {s['tc_out']}  "
