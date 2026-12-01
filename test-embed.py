@@ -2,10 +2,10 @@
 Hello world: embeddings + a vector database, using video segments.
 
 Setup (once):
-    pip install sentence-transformers qdrant-client
+    pip install -r requirements.txt
 
 Run:
-    python hello_vectors.py
+    python test-embed.py
 
 The embedding model (about 90 MB) downloads on first run, then works offline.
 No GPU or server needed: the vector DB is saved to a local folder.

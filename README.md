@@ -57,7 +57,7 @@ The script `test-embed.py` runs these steps:
 Needs Python 3.9+.
 
 ```bash
-pip install sentence-transformers qdrant-client
+pip install -r requirements.txt
 ```
 
 ```bash
